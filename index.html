@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Pumpfoil - målsetting</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: #f5f5f5;
+    color: #222;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+  h2 { margin: 0 0 4px 0; }
+  .subtitle { margin: 0 0 16px 0; font-size: 13px; color: #666; }
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .panel-title {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid;
+  }
+  .pt-front { color: #1a73e8; border-color: #1a73e8; }
+  .pt-fuse  { color: #666; border-color: #666; }
+  .pt-mast  { color: #222; border-color: #222; }
+  .pt-rear  { color: #e8731a; border-color: #e8731a; }
+  .section-spacer { margin-top: 16px; }
+
+  .slider-row { margin-bottom: 12px; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 4px;
+  }
+  .slider-head label { font-size: 12px; color: #444; font-weight: 500; }
+  .slider-head input[type=number] {
+    width: 70px; padding: 2px 6px; font-size: 12px;
+    border: 1px solid #ccc; border-radius: 4px; text-align: right;
+  }
+  input[type=range] { width: 100%; }
+  .range-meta {
+    font-size: 10px; color: #888;
+    display: flex; justify-content: space-between;
+  }
+
+  svg { width: 100%; height: auto; background: #fafafa; border-radius: 4px; }
+
+  .summary-grid {
+    margin-top: 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .summary-box {
+    padding: 12px; border-radius: 6px; border-left: 3px solid;
+    font-size: 12px; line-height: 1.6;
+  }
+  .sb-title { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .sb-front { background: #f0f7ff; border-color: #1a73e8; }
+  .sb-front .sb-title { color: #1a73e8; }
+  .sb-rear { background: #fff7f0; border-color: #e8731a; }
+  .sb-rear .sb-title { color: #e8731a; }
+  .sb-fuse { background: #f0fdf4; border-color: #16a34a; }
+  .sb-fuse .sb-title { color: #16a34a; }
+  .sb-mast { background: #f5f5f5; border-color: #444; }
+  .sb-mast .sb-title { color: #222; }
+
+  .warning {
+    margin-top: 12px; padding: 10px;
+    background: #fee2e2; border-left: 3px solid #dc2626;
+    border-radius: 4px; font-size: 12px; color: #991b1b;
+    display: none;
+  }
+  .warning.active { display: block; }
+
+  .glossary {
+    margin-top: 24px;
+    background: #fff; border-radius: 8px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .glossary h3 { margin: 0 0 12px 0; font-size: 14px; color: #222; }
+  .glossary-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px 24px; font-size: 12px;
+  }
+  @media (max-width: 700px) { .glossary-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Pumpfoil – målsetting (top view)</h2>
+  <p class="subtitle">Juster verdier til venstre. Diagrammet skalerer i sanntid.</p>
+
+  <div class="layout">
+    <!-- KONTROLLPANEL -->
+    <div class="card" id="panel">
+      <h3 class="panel-title pt-front">Frontvinge</h3>
+      <div id="ctrl-front"></div>
+
+      <h3 class="panel-title pt-fuse section-spacer">Fuselasje</h3>
+      <div id="ctrl-fuse"></div>
+
+      <h3 class="panel-title pt-mast section-spacer">Mast</h3>
+      <div id="ctrl-mast"></div>
+
+      <h3 class="panel-title pt-rear section-spacer">Bakvinge</h3>
+      <div id="ctrl-rear"></div>
+    </div>
+
+    <!-- DIAGRAM + INFO -->
+    <div>
+      <div class="card">
+        <div id="svg-wrap"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box sb-front">
+          <div class="sb-title">FRONTVINGE</div>
+          <div id="sum-front"></div>
+        </div>
+        <div class="summary-box sb-rear">
+          <div class="sb-title">BAKVINGE</div>
+          <div id="sum-rear"></div>
+        </div>
+        <div class="summary-box sb-fuse">
+          <div class="sb-title">FUSELASJE</div>
+          <div id="sum-fuse"></div>
+        </div>
+        <div class="summary-box sb-mast">
+          <div class="sb-title">MAST</div>
+          <div id="sum-mast"></div>
+        </div>
+      </div>
+
+      <div class="warning" id="warning">
+        ⚠️ Mast TE overlapper bakvingen. Reduser "Frontvinge TE → mast LE" eller øk total fuselasjelengde.
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDLISTE NEDERST -->
+  <div class="glossary">
+    <h3>Forkortelser og begreper</h3>
+    <div class="glossary-grid">
+      <div><b style="color:#1a73e8">LE</b> = Leading Edge — forkanten av vingen (møter vannet først)</div>
+      <div><b style="color:#e8731a">TE</b> = Trailing Edge — bakkanten av vingen (vannet forlater her)</div>
+      <div><b>Akkord</b> = avstand fra LE til TE målt på samme tverrsnitt</div>
+      <div><b>Rot-akkord</b> = akkord midt på vingen (der den festes til fuselasjen)</div>
+      <div><b>Tipp-akkord</b> = akkord ytterst på vingespissen</div>
+      <div><b>Spennvidde</b> = total bredde av vingen fra tipp til tipp</div>
+      <div><b>Fuselasje</b> = stangen som binder frontvinge, mast og bakvinge sammen</div>
+      <div><b>Mast</b> = vertikal stolpe mellom brett og fuselasje</div>
+      <div><b>Aspect Ratio (AR)</b> = spennvidde² ÷ areal (høyere = mer "glider")</div>
+      <div><b>T/C ratio</b> = tykkelse ÷ akkord (mast: typisk 10–14%)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === STATE ===
+const state = {
+  frontSpan: 1050,
+  frontRoot: 210,
+  frontTip: 80,
+  fuseLE_LE: 720,
+  frontTEtoMastLE: 60,
+  mastHeight: 800,
+  mastChord: 130,
+  mastThickness: 17,
+  rearSpan: 380,
+  rearRoot: 80,
+  rearTip: 50,
+};
+
+// === SLIDER DEFINITIONS ===
+const sliders = {
+  'ctrl-front': [
+    { key: 'frontSpan', label: 'Spennvidde', min: 600, max: 1500, step: 5 },
+    { key: 'frontRoot', label: 'Akkord rot', min: 120, max: 300, step: 5 },
+    { key: 'frontTip',  label: 'Akkord tipp', min: 30,  max: 150, step: 5 },
+  ],
+  'ctrl-fuse': [
+    { key: 'fuseLE_LE',         label: 'Total lengde (LE → LE)', min: 400, max: 1000, step: 5 },
+    { key: 'frontTEtoMastLE',   label: 'Frontvinge TE → mast LE', min: -50, max: 300, step: 5 },
+  ],
+  'ctrl-mast': [
+    { key: 'mastHeight',    label: 'Høyde',                    min: 400, max: 1000, step: 5 },
+    { key: 'mastChord',     label: 'Akkord (langs strømmen)',  min: 80,  max: 200,  step: 5 },
+    { key: 'mastThickness', label: 'Tykkelse (på tvers)',      min: 10,  max: 30,   step: 1 },
+  ],
+  'ctrl-rear': [
+    { key: 'rearSpan', label: 'Spennvidde', min: 200, max: 600, step: 5 },
+    { key: 'rearRoot', label: 'Akkord rot', min: 40,  max: 150, step: 5 },
+    { key: 'rearTip',  label: 'Akkord tipp',min: 20,  max: 100, step: 5 },
+  ],
+};
+
+// === BUILD SLIDERS ===
+function buildSliders() {
+  for (const containerId in sliders) {
+    const container = document.getElementById(containerId);
+    sliders[containerId].forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      row.innerHTML = `
+        <div class="slider-head">
+          <label>${s.label}</label>
+          <input type="number" data-key="${s.key}" data-input="number" value="${state[s.key]}">
+        </div>
+        <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${state[s.key]}"
+               data-key="${s.key}" data-input="range">
+        <div class="range-meta"><span>${s.min} mm</span><span>${s.max} mm</span></div>
+      `;
+      container.appendChild(row);
+    });
+  }
+  // event delegation
+  document.getElementById('panel').addEventListener('input', e => {
+    const key = e.target.dataset.key;
+    if (!key) return;
+    const v = Number(e.target.value);
+    state[key] = v;
+    // sync the other input of the same key
+    document.querySelectorAll(`[data-key="${key}"]`).forEach(el => {
+      if (el !== e.target) el.value = v;
+    });
+    render();
+  });
+}
+
+// === SVG RENDER ===
+function render() {
+  const s = state;
+  const fuseTE_LE = s.fuseLE_LE - s.frontRoot;
+  const mastLE_fromFrontLE = s.frontRoot + s.frontTEtoMastLE;
+  const mastTEtoRearLE = fuseTE_LE - s.frontTEtoMastLE - s.mastChord;
+
+  // canvas
+  const canvasW = 900, canvasH = 720;
+  const padTop = 60, padBot = 80, padLeft = 140, padRight = 200;
+
+  const maxMM_W = Math.max(s.frontSpan, s.rearSpan, s.mastChord * 2);
+  const maxMM_H = s.fuseLE_LE + s.frontRoot / 2 + s.rearRoot;
+
+  const scaleW = (canvasW - padLeft - padRight) / maxMM_W;
+  const scaleH = (canvasH - padTop - padBot) / maxMM_H;
+  const scale = Math.min(scaleW, scaleH);
+
+  const cx = padLeft + (canvasW - padLeft - padRight) / 2;
+  const topY = padTop;
+  const frontLE_y = topY;
+  const frontTE_y = topY + s.frontRoot * scale;
+  const rearLE_y  = topY + s.fuseLE_LE * scale;
+  const rearTE_y  = rearLE_y + s.rearRoot * scale;
+  const frontHalf = (s.frontSpan / 2) * scale;
+  const rearHalf  = (s.rearSpan  / 2) * scale;
+
+  // wing paths (taper from root to tip)
+  function wingPath(span, root, tip, leY, teY) {
+    const half = (span / 2) * scale;
+    const tipW = (tip * scale) / 2;
+    const tipMidY = (leY + teY) / 2;
+    const tipL = cx - half, tipR = cx + half;
+    return `
+      M ${cx},${leY}
+      C ${cx + half*0.5},${leY} ${tipR - tipW*2},${tipMidY - tipW} ${tipR},${tipMidY}
+      C ${tipR - tipW*2},${tipMidY + tipW} ${cx + half*0.5},${teY} ${cx},${teY}
+      C ${cx - half*0.5},${teY} ${tipL + tipW*2},${tipMidY + tipW} ${tipL},${tipMidY}
+      C ${tipL + tipW*2},${tipMidY - tipW} ${cx - half*0.5},${leY} ${cx},${leY}
+      Z
+    `;
+  }
+  const frontPath = wingPath(s.frontSpan, s.frontRoot, s.frontTip, frontLE_y, frontTE_y);
+  const rearPath  = wingPath(s.rearSpan,  s.rearRoot,  s.rearTip,  rearLE_y,  rearTE_y);
+
+  // fuselage
+  const fuseW = 14;
+  const fuseX = cx - fuseW / 2;
+  const fuseTop = frontLE_y + (s.frontRoot * scale) / 2;
+  const fuseBot = rearLE_y  + (s.rearRoot  * scale) / 2;
+
+  // mast (akkord langs strømmen)
+  const mastTopY = frontLE_y + mastLE_fromFrontLE * scale;
+  const mastBotY = mastTopY + s.mastChord * scale;
+  const mastW_px = s.mastThickness * scale;
+  const mastX = cx - mastW_px / 2;
+
+  // measure positions
+  const frontTipR_x = cx + frontHalf;
+  const frontTipL_x = cx - frontHalf;
+  const rearTipR_x  = cx + rearHalf;
+  const rearTipL_x  = cx - rearHalf;
+
+  const mainMeasureX = Math.max(frontTipR_x, rearTipR_x) + 50;
+  const purpleMeasureX = Math.min(frontTipL_x, mastX) - 40;
+  const grayMeasureX = mastX + mastW_px + 30;
+
+  const svg = `
+    <svg viewBox="0 0 ${canvasW} ${canvasH}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrL" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L9,3 L0,6 z" fill="#16a34a"/></marker>
+        <marker id="arrR" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+          <path d="M9,0 L0,3 L9,6 z" fill="#16a34a"/></marker>
+        <marker id="arrLgray" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L9,3 L0,6 z" fill="#888"/></marker>
+        <marker id="arrRgray" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+          <path d="M9,0 L0,3 L9,6 z" fill="#888"/></marker>
+        <marker id="arrLblue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L9,3 L0,6 z" fill="#1a73e8"/></marker>
+        <marker id="arrRblue" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+          <path d="M9,0 L0,3 L9,6 z" fill="#1a73e8"/></marker>
+        <marker id="arrLorange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L9,3 L0,6 z" fill="#e8731a"/></marker>
+        <marker id="arrRorange" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+          <path d="M9,0 L0,3 L9,6 z" fill="#e8731a"/></marker>
+        <marker id="arrLpurple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L9,3 L0,6 z" fill="#9333ea"/></marker>
+        <marker id="arrRpurple" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+          <path d="M9,0 L0,3 L9,6 z" fill="#9333ea"/></marker>
+      </defs>
+
+      <!-- strømning -->
+      <g transform="translate(20,30)">
+        <line x1="0" y1="0" x2="0" y2="25" stroke="#0891b2" stroke-width="2"/>
+        <polygon points="-4,20 0,28 4,20" fill="#0891b2"/>
+        <text x="10" y="18" font-size="10" fill="#0891b2" font-weight="600">Strømning</text>
+      </g>
+      <text x="${canvasW - 10}" y="20" text-anchor="end" font-size="10" fill="#888">
+        Skala: 1 mm ≈ ${scale.toFixed(2)} px
+      </text>
+
+      <!-- fuselasje -->
+      <rect x="${fuseX}" y="${fuseTop}" width="${fuseW}" height="${fuseBot - fuseTop}"
+            fill="#d4d4d4" stroke="#666" stroke-width="1"/>
+
+      <!-- vinger -->
+      <path d="${frontPath}" fill="#cfe2ff" stroke="#1a73e8" stroke-width="1.5"/>
+      <path d="${rearPath}"  fill="#ffd9b3" stroke="#e8731a" stroke-width="1.5"/>
+
+      <!-- mast -->
+      <rect x="${mastX}" y="${mastTopY}" width="${mastW_px}" height="${mastBotY - mastTopY}"
+            fill="#444" stroke="#222" stroke-width="1"/>
+      <text x="${mastX + mastW_px + 8}" y="${(mastTopY + mastBotY)/2 + 4}"
+            font-size="11" fill="#222" font-weight="700">MAST</text>
+
+      <!-- HOVEDMÅL TE→LE (grønn, høyre) -->
+      <line x1="${frontTipR_x + 10}" y1="${frontTE_y}" x2="${mainMeasureX}" y2="${frontTE_y}"
+            stroke="#16a34a" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="${rearTipR_x + 10}" y1="${rearLE_y}" x2="${mainMeasureX}" y2="${rearLE_y}"
+            stroke="#16a34a" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="${mainMeasureX}" y1="${frontTE_y}" x2="${mainMeasureX}" y2="${rearLE_y}"
+            stroke="#16a34a" stroke-width="2"
+            marker-start="url(#arrL)" marker-end="url(#arrR)"/>
+      <rect x="${mainMeasureX + 10}" y="${(frontTE_y + rearLE_y)/2 - 22}"
+            width="125" height="44" fill="#fff" stroke="#16a34a" stroke-width="1.5" rx="4"/>
+      <text x="${mainMeasureX + 72}" y="${(frontTE_y + rearLE_y)/2 - 6}"
+            text-anchor="middle" font-size="10" fill="#16a34a" font-weight="600">Fuselasje TE→LE</text>
+      <text x="${mainMeasureX + 72}" y="${(frontTE_y + rearLE_y)/2 + 12}"
+            text-anchor="middle" font-size="14" fill="#16a34a" font-weight="700">${fuseTE_LE} mm</text>
+
+      <!-- FRONT TE → MAST LE (lilla, venstre) -->
+      <line x1="${cx}" y1="${frontTE_y}" x2="${purpleMeasureX - 5}" y2="${frontTE_y}"
+            stroke="#9333ea" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="${mastX}" y1="${mastTopY}" x2="${purpleMeasureX - 5}" y2="${mastTopY}"
+            stroke="#9333ea" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="${purpleMeasureX}" y1="${frontTE_y}" x2="${purpleMeasureX}" y2="${mastTopY}"
+            stroke="#9333ea" stroke-width="2"
+            marker-start="url(#arrLpurple)" marker-end="url(#arrRpurple)"/>
+      <rect x="${purpleMeasureX - 95}" y="${(frontTE_y + mastTopY)/2 - 18}"
+            width="85" height="36" fill="#fff" stroke="#9333ea" stroke-width="1.5" rx="4"/>
+      <text x="${purpleMeasureX - 52}" y="${(frontTE_y + mastTopY)/2 - 4}"
+            text-anchor="middle" font-size="9" fill="#9333ea" font-weight="600">TE→mast LE</text>
+      <text x="${purpleMeasureX - 52}" y="${(frontTE_y + mastTopY)/2 + 10}"
+            text-anchor="middle" font-size="12" fill="#9333ea" font-weight="700">${s.frontTEtoMastLE} mm</text>
+
+      <!-- MAST TE → BAK LE (grå) -->
+      <line x1="${mastX + mastW_px}" y1="${mastBotY}" x2="${grayMeasureX}" y2="${mastBotY}"
+            stroke="#666" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="${cx}" y1="${rearLE_y}" x2="${grayMeasureX}" y2="${rearLE_y}"
+            stroke="#666" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+      <line x1="${grayMeasureX}" y1="${mastBotY}" x2="${grayMeasureX}" y2="${rearLE_y}"
+            stroke="#666" stroke-width="1.5"
+            marker-start="url(#arrLgray)" marker-end="url(#arrRgray)"/>
+      <rect x="${grayMeasureX + 5}" y="${(mastBotY + rearLE_y)/2 - 18}"
+            width="90" height="36" fill="#fff" stroke="#999" stroke-width="1" rx="4"/>
+      <text x="${grayMeasureX + 50}" y="${(mastBotY + rearLE_y)/2 - 4}"
+            text-anchor="middle" font-size="9" fill="#666" font-weight="600">mast TE→LE</text>
+      <text x="${grayMeasureX + 50}" y="${(mastBotY + rearLE_y)/2 + 10}"
+            text-anchor="middle" font-size="12" fill="#666" font-weight="700">${mastTEtoRearLE} mm</text>
+
+      <!-- LE→LE referanse (helt til venstre) -->
+      <line x1="${frontTipL_x - 10}" y1="${frontLE_y}" x2="35" y2="${frontLE_y}"
+            stroke="#888" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="${rearTipL_x - 10}" y1="${rearLE_y}" x2="35" y2="${rearLE_y}"
+            stroke="#888" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="35" y1="${frontLE_y}" x2="35" y2="${rearLE_y}"
+            stroke="#888" stroke-width="1"
+            marker-start="url(#arrLgray)" marker-end="url(#arrRgray)" stroke-dasharray="4,2"/>
+      <text x="20" y="${(frontLE_y + rearLE_y)/2}" text-anchor="middle"
+            font-size="10" fill="#666"
+            transform="rotate(-90, 20, ${(frontLE_y + rearLE_y)/2})">
+        LE→LE = ${s.fuseLE_LE} mm
+      </text>
+
+      <!-- Spennvidder -->
+      <line x1="${cx - frontHalf}" y1="${frontTE_y + 28}"
+            x2="${cx + frontHalf}" y2="${frontTE_y + 28}"
+            stroke="#1a73e8" stroke-width="1.5"
+            marker-start="url(#arrLblue)" marker-end="url(#arrRblue)"/>
+      <text x="${cx}" y="${frontTE_y + 45}" text-anchor="middle"
+            font-size="11" fill="#1a73e8" font-weight="600">Spennvidde: ${s.frontSpan} mm</text>
+
+      <line x1="${cx - rearHalf}" y1="${rearTE_y + 18}"
+            x2="${cx + rearHalf}" y2="${rearTE_y + 18}"
+            stroke="#e8731a" stroke-width="1.5"
+            marker-start="url(#arrLorange)" marker-end="url(#arrRorange)"/>
+      <text x="${cx}" y="${rearTE_y + 32}" text-anchor="middle"
+            font-size="11" fill="#e8731a" font-weight="600">Spennvidde: ${s.rearSpan} mm</text>
+
+      <!-- vingelabels -->
+      <text x="${cx}" y="${frontLE_y - 10}" text-anchor="middle"
+            font-size="11" fill="#1a73e8" font-weight="700">Frontvinge</text>
+      <text x="${cx}" y="${rearLE_y - 5}" text-anchor="middle"
+            font-size="10" fill="#e8731a" font-weight="600">Bakvinge</text>
+    </svg>
+  `;
+  document.getElementById('svg-wrap').innerHTML = svg;
+
+  // === SUMMARY BOXES ===
+  const frontAR = (s.frontSpan / ((s.frontRoot + s.frontTip) / 2)).toFixed(1);
+  const rearArea = Math.round((s.rearRoot + s.rearTip) / 2 * s.rearSpan / 100);
+  const tcRatio = (s.mastThickness / s.mastChord * 100).toFixed(1);
+
+  document.getElementById('sum-front').innerHTML = `
+    Spennvidde: <b>${s.frontSpan} mm</b><br>
+    Rot-akkord: <b>${s.frontRoot} mm</b><br>
+    Tipp-akkord: <b>${s.frontTip} mm</b><br>
+    Aspect ratio: <b>${frontAR}</b>
+  `;
+  document.getElementById('sum-rear').innerHTML = `
+    Spennvidde: <b>${s.rearSpan} mm</b><br>
+    Rot-akkord: <b>${s.rearRoot} mm</b><br>
+    Tipp-akkord: <b>${s.rearTip} mm</b><br>
+    Areal: <b>~${rearArea} cm²</b>
+  `;
+  document.getElementById('sum-fuse').innerHTML = `
+    Total (LE→LE): <b>${s.fuseLE_LE} mm</b><br>
+    Effektiv (TE→LE): <b>${fuseTE_LE} mm</b><br>
+    Front TE → mast LE: <b style="color:#9333ea">${s.frontTEtoMastLE} mm</b><br>
+    Mast TE → bak LE: <b>${mastTEtoRearLE} mm</b>
+  `;
+  document.getElementById('sum-mast').innerHTML = `
+    Høyde: <b>${s.mastHeight} mm</b><br>
+    Akkord: <b>${s.mastChord} mm</b><br>
+    Tykkelse: <b>${s.mastThickness} mm</b><br>
+    T/C ratio: <b>${tcRatio}%</b>
+  `;
+
+  // warning
+  document.getElementById('warning').classList.toggle('active', mastTEtoRearLE < 0);
+}
+
+buildSliders();
+render();
+</script>
+</body>
+</html>
